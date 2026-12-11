@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Review Ping - Sacramento Notary Co</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, system-ui, sans-serif; background: #0f1b33; color: #f3ead3; min-height: 100vh; padding: 24px 18px 48px; }
+  .wrap { max-width: 420px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: #b9ac8a; font-size: 14px; margin-bottom: 28px; }
+  label { display: block; font-size: 13px; color: #b9ac8a; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .06em; }
+  input { width: 100%; padding: 14px 16px; font-size: 18px; border-radius: 12px; border: 1px solid #3a4666; background: #1a2647; color: #fff; outline: none; }
+  input:focus { border-color: #d4af6a; }
+  .preview { margin-top: 22px; background: #1a2647; border: 1px solid #3a4666; border-radius: 12px; padding: 16px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; color: #e8dfc8; }
+  .preview .lbl { font-size: 11px; color: #b9ac8a; text-transform: uppercase; letter-spacing: .08em; display: block; margin-bottom: 8px; }
+  a.send { display: block; margin-top: 24px; background: #d4af6a; color: #0f1b33; text-align: center; font-weight: 700; font-size: 19px; padding: 17px; border-radius: 14px; text-decoration: none; }
+  a.send.disabled { opacity: .35; pointer-events: none; }
+  details { margin-top: 34px; font-size: 14px; color: #b9ac8a; }
+  summary { cursor: pointer; font-weight: 600; color: #e8dfc8; padding: 8px 0; }
+  details p, details li { margin: 10px 0; line-height: 1.5; }
+  .saved { color: #7ee2a0; font-size: 13px; margin-top: 6px; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Review Ping</h1>
+  <p class="sub">After each job: enter the customer's info, tap send, your Messages app opens pre-filled. You press send. Done - 15 seconds.</p>
+
+  <label for="name">Customer first name (optional)</label>
+  <input id="name" type="text" placeholder="Maria" autocomplete="off">
+
+  <label for="phone">Customer mobile number</label>
+  <input id="phone" type="tel" placeholder="9165551234" autocomplete="off">
+
+  <label for="job">What you notarized / did (optional)</label>
+  <input id="job" type="text" placeholder="apostille / loan signing / power of attorney" autocomplete="off">
+
+  <div class="preview"><span class="lbl">Message preview</span><span id="pv"></span></div>
+
+  <a class="send disabled" id="send" href="#">Open in Messages</a>
+
+  <details>
+    <summary>Your Google review link (one-time setup)</summary>
+    <p>Right now the message uses your Google Maps profile link - customers tap it and hit "Reviews". That works fine.</p>
+    <p>For the even shorter official review link: open your Google Business Profile on your phone, tap "Ask for reviews", copy that link, and paste it here once. It saves on this phone.</p>
+    <input id="rl" type="url" placeholder="https://g.page/r/..." style="margin-top:8px">
+    <div class="saved" id="saved">Saved - will use this from now on.</div>
+  </details>
+
+  <details>
+    <summary>Add this to your home screen (one time)</summary>
+    <p>iPhone: tap the Share button in Safari, then "Add to Home Screen". Now it sits next to your apps and you're one tap away after every job.</p>
+    <p>Why this works: reviews are the single biggest factor in showing up when someone searches "notary near me". Every job you ping is money in the bank - customers almost always say yes when you make it this easy.</p>
+  </details>
+</div>
+<script>
+(function() {
+  var DEF_LINK = "https://www.google.com/maps?cid=8164130879578204225";
+  var $ = function(id){ return document.getElementById(id); };
+  var isiOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+
+  function reviewLink() {
+    var v = (localStorage.getItem("snc_review_link") || "").trim();
+    return v || DEF_LINK;
+  }
+  function msg() {
+    var n = $("name").value.trim();
+    var j = $("job").value.trim();
+    var hi = n ? "Hey " + n + ", it's Dante" : "Hey, it's Dante";
+    var what = j ? " with your " + j + " today" : " today";
+    return hi + ", your notary! Thanks for trusting me" + what +
+      ". If you have 30 seconds, a quick Google review helps my small business more than you know: " +
+      reviewLink() + " - really appreciate you!";
+  }
+  function refresh() {
+    $("pv").textContent = msg();
+    var digits = $("phone").value.replace(/\D/g, "");
+    if (digits.length === 10) digits = "1" + digits;
+    var ok = digits.length === 11 && digits.charAt(0) === "1";
+    var a = $("send");
+    if (ok) {
+      var body = encodeURIComponent(msg());
+      a.href = isiOS ? ("sms:+".concat(digits, "&body=", body)) : ("sms:+".concat(digits, "?body=", body));
+      a.classList.remove("disabled");
+    } else {
+      a.href = "#";
+      a.classList.add("disabled");
+    }
+  }
+  ["name","phone","job"].forEach(function(id){ $(id).addEventListener("input", refresh); });
+  var rl = $("rl");
+  rl.value = localStorage.getItem("snc_review_link") || "";
+  rl.addEventListener("input", function(){
+    var v = rl.value.trim();
+    if (v) { localStorage.setItem("snc_review_link", v); } else { localStorage.removeItem("snc_review_link"); }
+    $("saved").style.display = v ? "block" : "none";
+    refresh();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
